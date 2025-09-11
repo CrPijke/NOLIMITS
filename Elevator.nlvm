@@ -1,0 +1,101 @@
+import com.nolimitscoaster.*;
+import nlvm.math3d.*;
+
+public class Elevator extends Script {
+
+    //Global Variables
+    private SceneObject sco;
+
+    private static final int FALLING = 0;
+    private static final int MOVING = 1;
+    private static final int STOP = 2;
+
+    private int State;
+
+    private bool debounce;
+    private float timer;
+
+    public int GRAVITY = -10;
+    private float velocity = 0;
+    private float position;
+
+    //Public Functions
+    public bool onInit() {
+
+        State = MOVING;
+        sco = sim.getSceneObjectForEntityId(getParentEntityId());
+        System.out.println(State);
+        return true;
+    }
+
+    public void onNextFrame(float tick) {
+        clickHandler();
+
+        switch (State) {
+            case FALLING:
+                gravity(tick);
+                break;
+            case MOVING:
+                moveObject(tick);
+                velocity = 0;
+                break;
+            case STOP:
+                Staticstop();
+                break;
+        }
+    }
+
+    //Private Functions
+
+    private void clickHandler() {
+        System.out.println(debounce);
+        if (Button.isPressed(Button.ACTION)) {
+            if (!debounce) {
+                State = (State == 0) ? 1 : 0;
+                debounce = true;
+            } else if (sim.getCurAbsSimulationTimeSec() - timer > 0.01f) {
+                debounce = false;
+            }
+            timer = (float) sim.getCurAbsSimulationTimeSec();
+        }
+        
+    }
+
+    private void moveObject(float tick) {
+
+        Matrix4x4f scoMat = sco.getAbsoluteMatrix();
+        Matrix4x4f offsetMat = new Matrix4x4f();
+        offsetMat.initTrans(0, tick * 2, 0);
+        scoMat.multRight(offsetMat);
+        sco.setMatrix(scoMat);
+    }
+
+    private void gravity(float tick) {
+        velocity += GRAVITY * tick;
+
+        Matrix4x4f scoMat = sco.getAbsoluteMatrix();
+        Matrix4x4f offsetMat = new Matrix4x4f();
+        offsetMat.initTrans(0, velocity * tick, 0);
+        scoMat.multRight(offsetMat);
+        sco.setMatrix(scoMat);
+
+        position = scoMat.elemAt(3,1);
+
+        if (position <= 2) {
+            State = STOP;
+        }
+        System.out.println(position);
+    }
+
+    private void Staticstop () {
+        if (Button.isPressed(Button.ACTION)) {
+            if (!debounce) {
+                State = (State == 2) ? 1 : 0;
+                debounce = true;
+            } else if (sim.getCurAbsSimulationTimeSec() - timer > 0.01f) {
+                debounce = false;
+            }
+            timer = (float) sim.getCurAbsSimulationTimeSec();
+        }
+    }
+}
