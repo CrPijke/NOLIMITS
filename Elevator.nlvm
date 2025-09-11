@@ -17,14 +17,14 @@ public class Elevator extends Script {
 
     public int GRAVITY = -10;
     private float velocity = 0;
-    private float position;
+    public float position;
 
     //Public Functions
     public bool onInit() {
 
         State = STOP;
         sco = sim.getSceneObjectForEntityId(getParentEntityId());
-        System.out.println(State);
+        System.out.println(position);
         return true;
     }
 
@@ -48,7 +48,6 @@ public class Elevator extends Script {
     //Private Functions
 
     private void clickHandler() {
-        System.out.println(debounce);
         if (Button.isPressed(Button.ACTION)) {
             if (!debounce) {
                 State = (State == 0) ? 1 : 0;
@@ -92,10 +91,10 @@ public class Elevator extends Script {
             if (!debounce) {
                 State = (State == 2) ? 1 : 0;
                 debounce = true;
+                timer = (float) sim.getCurAbsSimulationTimeSec();
             } else if (sim.getCurAbsSimulationTimeSec() - timer > 0.01f) {
                 debounce = false;
             }
-            timer = (float) sim.getCurAbsSimulationTimeSec();
         }
     }
 }
