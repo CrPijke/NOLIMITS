@@ -9,14 +9,16 @@ public class Elevator extends Script {
     private static final int FALLING = 0;
     private static final int MOVING = 1;
     private static final int STOP = 2;
+    private static final int BRAKING = 3;
 
     private int State;
 
     private bool debounce;
     private float timer;
 
-    public int GRAVITY = -10;
+    public float GRAVITY = -9.81f;
     private float velocity = 0;
+    private float dropHeight = 50;
     public float position;
 
     //Public Functions
@@ -37,12 +39,28 @@ public class Elevator extends Script {
                 break;
             case MOVING:
                 moveObject(tick);
-                velocity = 0;
                 break;
             case STOP:
                 Staticstop();
+                velocity = 0;
+                break;
+            case BRAKING:
+                Braking(tick);
                 break;
         }
+    }
+
+    private void Acceleration(float accel) {
+        velocity += accel;
+        if (velocity >= 5) {
+            velocity = 5;
+        } else if (velocity <= 0) {
+            velocity = 0;
+        }
+
+
+
+        System.out.println(accel);
     }
 
     //Private Functions
@@ -61,12 +79,21 @@ public class Elevator extends Script {
     }
 
     private void moveObject(float tick) {
+        if (position <= dropHeight) {
+            Acceleration(0.01f);
+            System.out.println(position);
+        } else {
+            Acceleration(-0.01f);
+            System.out.println("Hellooooo");
+        }
 
         Matrix4x4f scoMat = sco.getAbsoluteMatrix();
         Matrix4x4f offsetMat = new Matrix4x4f();
-        offsetMat.initTrans(0, tick * 2, 0);
+        offsetMat.initTrans(0, tick * velocity, 0);
         scoMat.multRight(offsetMat);
         sco.setMatrix(scoMat);
+
+        position = scoMat.elemAt(3,1);
     }
 
     private void gravity(float tick) {
@@ -80,8 +107,8 @@ public class Elevator extends Script {
 
         position = scoMat.elemAt(3,1);
 
-        if (position <= 2) {
-            State = STOP;
+        if (position <= dropHeight/2.5f) {
+            State = BRAKING;
         }
         System.out.println(position);
     }
@@ -95,6 +122,26 @@ public class Elevator extends Script {
             } else if (sim.getCurAbsSimulationTimeSec() - timer > 0.01f) {
                 debounce = false;
             }
+        }
+    }
+
+    private void Braking (float tick) {
+        velocity += 30 * tick;
+        Matrix4x4f scoMat = sco.getAbsoluteMatrix();
+        Matrix4x4f offsetMat = new Matrix4x4f();
+        offsetMat.initTrans(0, velocity * tick, 0);
+        scoMat.multRight(offsetMat);
+        sco.setMatrix(scoMat);
+
+        position = scoMat.elemAt(3,1);
+
+        if (velocity >= -1) {
+            velocity = -1;
+        }
+
+
+        if (position <= 2) {
+            State = STOP;
         }
     }
 }
