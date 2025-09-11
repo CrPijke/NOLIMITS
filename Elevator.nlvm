@@ -22,7 +22,7 @@ public class Elevator extends Script {
     //Public Functions
     public bool onInit() {
 
-        State = MOVING;
+        State = STOP;
         sco = sim.getSceneObjectForEntityId(getParentEntityId());
         System.out.println(State);
         return true;
